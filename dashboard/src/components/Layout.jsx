@@ -13,6 +13,7 @@ export default function Layout({ user, children }) {
           <NavLink to="/albums">Albums</NavLink>
           <NavLink to="/videos">Videos</NavLink>
           <NavLink to="/prisms">Prisms</NavLink>
+          <NavLink to="/admin">Admin</NavLink>
         </nav>
         <div className="user">
           {user?.username && <div>Signed in as {user.username}</div>}

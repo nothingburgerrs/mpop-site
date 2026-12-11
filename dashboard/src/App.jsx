@@ -15,6 +15,7 @@ import Prisms from "./pages/Prisms.jsx";
 import PrismEdit from "./pages/PrismEdit.jsx";
 import Explore from "./pages/Explore.jsx";
 import PublicGroup from "./pages/PublicGroup.jsx";
+import Admin from "./pages/Admin.jsx";
 
 export default function App() {
   const [auth, setAuth] = useState({ status: "loading" });
@@ -65,6 +66,7 @@ export default function App() {
           <Route path="/prisms/:name" element={<PrismEdit notify={notify} />} />
           <Route path="/explore" element={<Explore />} />
           <Route path="/explore/:name" element={<PublicGroup />} />
+          <Route path="/admin" element={<Admin />} />
         </Routes>
       </Layout>
       <Toast toast={toast} onClear={() => setToast(null)} />

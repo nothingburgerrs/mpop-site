@@ -19,6 +19,7 @@ async function request(path, options = {}) {
 export const api = {
   me: () => request("/auth/me"),
   owned: () => request("/api/me"),
+  adminStatus: () => request("/api/admin/status"),
   // Public browsing (any signed-in user; not ownership-scoped).
   publicGroups: () => request("/api/public/groups"),
   publicGroup: (name) => request(`/api/public/groups/${encodeURIComponent(name)}`),
