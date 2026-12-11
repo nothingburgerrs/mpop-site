@@ -19,6 +19,9 @@ const IMAGE_FIELDS = {
   // Prism version art: a card design (art_url) or a member's center special.
   prismcard: new Set(["art_url"]),
   prismspecial: new Set(["special_url"]),
+  // Community wiki edits (anyone signed in; every change is logged by the bot).
+  wikigroup: new Set(["profile_picture", "banner_url"]),
+  wikimember: new Set(["image_url"]),
 };
 
 const ALLOWED_TYPES = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" };
@@ -74,6 +77,15 @@ export async function onRequestPost({ request, env }) {
     botPath = kind === "prismcard"
       ? `/api/groups/${enc(name)}/prisms/${enc(version)}/cards/${enc(member)}/${enc(slot)}`
       : `/api/groups/${enc(name)}/prisms/${enc(version)}/special/${enc(member)}`;
+  } else if (kind === "wikigroup") {
+    botPath = `/api/wiki/groups/${enc(name)}`;
+  } else if (kind === "wikimember") {
+    // name = group, index = the member's name
+    if (!index) {
+      await env.MEDIA.delete(key);
+      return json({ error: "member name required" }, 400);
+    }
+    botPath = `/api/wiki/groups/${enc(name)}/members/${enc(index)}`;
   } else if (kind === "company") {
     botPath = `/api/companies/${enc(name)}`;
   } else {
@@ -82,7 +94,7 @@ export async function onRequestPost({ request, env }) {
 
   let botRes;
   try {
-    botRes = await callBot(env, user.id, "PATCH", botPath, { [field]: publicUrl });
+    botRes = await callBot(env, user.id, "PATCH", botPath, { [field]: publicUrl }, user.username);
   } catch {
     await env.MEDIA.delete(key);
     return json({ error: "bot is unreachable" }, 502);

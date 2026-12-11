@@ -15,6 +15,11 @@ import Prisms from "./pages/Prisms.jsx";
 import PrismEdit from "./pages/PrismEdit.jsx";
 import Explore from "./pages/Explore.jsx";
 import PublicGroup from "./pages/PublicGroup.jsx";
+import MemberPage from "./pages/MemberPage.jsx";
+import Collection from "./pages/Collection.jsx";
+import Charts from "./pages/Charts.jsx";
+import AlbumPage from "./pages/AlbumPage.jsx";
+import Store from "./pages/Store.jsx";
 import Admin from "./pages/Admin.jsx";
 
 export default function App() {
@@ -66,6 +71,11 @@ export default function App() {
           <Route path="/prisms/:name" element={<PrismEdit notify={notify} />} />
           <Route path="/explore" element={<Explore />} />
           <Route path="/explore/:name" element={<PublicGroup />} />
+          <Route path="/explore/:name/members/:member" element={<MemberPage />} />
+          <Route path="/explore/:name/albums/:album" element={<AlbumPage />} />
+          <Route path="/charts" element={<Charts />} />
+          <Route path="/collection" element={<Collection />} />
+          <Route path="/store" element={<Store notify={notify} />} />
           <Route path="/admin" element={<Admin />} />
         </Routes>
       </Layout>

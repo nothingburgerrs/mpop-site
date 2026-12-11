@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api } from "../lib/api.js";
 import SmartImg from "../components/SmartImg.jsx";
+import WikiEdit from "../components/WikiEdit.jsx";
+import WikiHistory from "../components/WikiHistory.jsx";
 
 const fmt = (n) => (n || 0).toLocaleString();
 
@@ -11,20 +13,23 @@ export default function PublicGroup() {
   const { name } = useParams();
   const [g, setG] = useState(null);
   const [error, setError] = useState(null);
+  const [editing, setEditing] = useState(null);   // "group" | member object
+  const [tick, setTick] = useState(0);
+  const reload = () => { api.publicGroup(name).then(setG).catch(() => {}); setTick((t) => t + 1); };
 
   useEffect(() => {
     setG(null); setError(null);
     api.publicGroup(name).then(setG).catch((e) => setError(e.message));
   }, [name]);
 
-  if (error) return <p className="muted"><Link to="/explore">← Explore</Link><br /><br />{error}</p>;
+  if (error) return <p className="muted"><Link to="/explore">← Wiki</Link><br /><br />{error}</p>;
   if (!g) return <p className="muted">Loading…</p>;
 
   const accent = g.fandom_color || "var(--accent)";
 
   return (
     <div className="pg">
-      <p className="muted"><Link to="/explore">← Explore</Link></p>
+      <p className="muted"><Link to="/explore">← Wiki</Link></p>
 
       <div className="hero" style={{ "--fc": accent }}>
         <SmartImg className="hero-bg" src={g.banner_url}
@@ -38,6 +43,7 @@ export default function PublicGroup() {
               {g.is_disbanded && <span className="badge">disbanded</span>}
             </div>
             <h1 className="hero-name">{g.name}</h1>
+            <button className="secondary edit-btn" onClick={() => setEditing("group")}>✏️ Edit info</button>
             {g.korean_name && <div className="hero-korean">{g.korean_name}</div>}
             <div className="hero-stats">
               <span><strong>{g.members.length}</strong> members</span>
@@ -61,13 +67,16 @@ export default function PublicGroup() {
           <h3>Members</h3>
           <div className="member-grid">
             {g.members.map((m, i) => (
-              <div key={i} className="member-tile">
+              <div key={i} className="member-tile-wrap">
+              <button className="edit-btn" title="Edit photo / bio" onClick={() => setEditing(m)}>✏️</button>
+              <Link to={`/explore/${encodeURIComponent(g.name)}/members/${encodeURIComponent(m.name)}`} className="member-tile" style={{ color: "inherit" }}>
                 <div className="member-photo">
                   <SmartImg src={m.image_url}
                     fallback={<div className="member-photo-fallback"><span>{(m.name || "?").charAt(0)}</span></div>} />
                 </div>
                 <div className="member-name">{m.name}</div>
                 {m.bio && <div className="member-bio">{m.bio}</div>}
+              </Link>
               </div>
             ))}
           </div>
@@ -87,7 +96,7 @@ export default function PublicGroup() {
               {v.cards.length > 0 && (
                 <div className="pv-cards">
                   {v.cards.map((c, i) => (
-                    <div key={i} className="pv-card" style={{ borderColor: v.color }} title={`${c.member} · ${c.class}`}>
+                    <div key={i} className="pv-card" style={{ borderColor: v.color }} title={c.member}>
                       <SmartImg src={c.art_url} fallback={<div className="pv-card-fallback" />} />
                     </div>
                   ))}
@@ -103,13 +112,13 @@ export default function PublicGroup() {
           <h3>Discography</h3>
           <div className="album-grid">
             {g.albums.map((a) => (
-              <div key={a.name} className="album-tile">
+              <Link key={a.name} to={`/explore/${encodeURIComponent(g.name)}/albums/${encodeURIComponent(a.name)}`} className="album-tile" style={{ color: "inherit" }}>
                 <div className="album-cover">
                   <SmartImg src={a.image_url} fallback={<div className="album-cover-fallback" />} />
                 </div>
                 <div className="album-name">{a.name}</div>
                 <div className="album-meta">{fmt(a.streams)} streams</div>
-              </div>
+              </Link>
             ))}
           </div>
         </section>
@@ -128,6 +137,16 @@ export default function PublicGroup() {
             ))}
           </div>
         </section>
+      )}
+
+      <section className="pg-section">
+        <h3>Page history</h3>
+        <WikiHistory group={g.name} refreshKey={tick} onReverted={reload} />
+      </section>
+
+      {editing && (
+        <WikiEdit group={g.name} data={g} member={editing === "group" ? null : editing}
+          onSaved={reload} onClose={() => setEditing(null)} />
       )}
     </div>
   );

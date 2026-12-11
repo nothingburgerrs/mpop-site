@@ -36,7 +36,7 @@ export async function onRequest({ request, env, params }) {
 
   let botRes;
   try {
-    botRes = await callBot(env, user.id, request.method, path, body);
+    botRes = await callBot(env, user.id, request.method, path, body, user.username);
   } catch {
     return json({ error: "bot is unreachable" }, 502);
   }

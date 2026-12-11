@@ -21,6 +21,15 @@ export const api = {
   owned: () => request("/api/me"),
   adminStatus: () => request("/api/admin/status"),
   // Public browsing (any signed-in user; not ownership-scoped).
+  wikiEditGroup: (name, changes) => request(`/api/wiki/groups/${encodeURIComponent(name)}`, { method: "PATCH", body: JSON.stringify(changes) }),
+  wikiEditMember: (name, member, changes) => request(`/api/wiki/groups/${encodeURIComponent(name)}/members/${encodeURIComponent(member)}`, { method: "PATCH", body: JSON.stringify(changes) }),
+  wikiUploadGroup: (name, field, blob) => api.uploadImage({ kind: "wikigroup", name, field, blob }),
+  wikiUploadMember: (name, member, blob) => api.uploadImage({ kind: "wikimember", name, field: "image_url", index: member, blob }),
+  wikiHistory: (name) => request(`/api/wiki/groups/${encodeURIComponent(name)}/history`),
+  wikiRevert: (name, id) => request(`/api/wiki/groups/${encodeURIComponent(name)}/revert`, { method: "POST", body: JSON.stringify({ id }) }),
+  publicCharts: (kind, week) => request(`/api/public/charts?kind=${kind}${week ? `&week=${encodeURIComponent(week)}` : ""}`),
+  publicAlbum: (name) => request(`/api/public/albums/${encodeURIComponent(name)}`),
+  publicIndex: () => request("/api/public/index"),   // every member + album (wiki tabs)
   publicGroups: () => request("/api/public/groups"),
   publicGroup: (name) => request(`/api/public/groups/${encodeURIComponent(name)}`),
   group: (name) => request(`/api/groups/${encodeURIComponent(name)}`),
@@ -104,6 +113,15 @@ export const api = {
   uploadPrismSpecial: ({ group, vid, member, blob }) =>
     api.uploadImage({ kind: "prismspecial", name: group, field: "special_url", blob,
       extra: { version: vid, member } }),
+
+  // --- Player collection + store (Prism inventory, packs, frames) ---
+  collection: () => request("/api/collection"),
+  storePull: () => request("/api/store/pull", { method: "POST", body: "{}" }),
+  storePack: (size) => request("/api/store/pack", { method: "POST", body: JSON.stringify({ size }) }),
+  storeFrames: () => request("/api/store/frames"),
+  storeFramePreviews: () => request("/api/store/frames/previews"),
+  buyFrame: (style) => request("/api/store/frames/buy", { method: "POST", body: JSON.stringify({ style }) }),
+  equipFrame: (style) => request("/api/store/frames/equip", { method: "POST", body: JSON.stringify({ style }) }),
 
   // Upload a cropped image blob for one field. The server stores it and points
   // the field at it (enforcing ownership), returning the refreshed resource.

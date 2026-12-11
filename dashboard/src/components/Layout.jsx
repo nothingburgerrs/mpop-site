@@ -8,7 +8,10 @@ export default function Layout({ user, children }) {
         <h1>mpopbot</h1>
         <nav className="nav">
           <NavLink to="/" end>Overview</NavLink>
-          <NavLink to="/explore">Explore</NavLink>
+          <NavLink to="/explore">Wiki</NavLink>
+          <NavLink to="/charts">Charts</NavLink>
+          <NavLink to="/collection">My Prisms</NavLink>
+          <NavLink to="/store">Store</NavLink>
           <NavLink to="/groups">Groups</NavLink>
           <NavLink to="/albums">Albums</NavLink>
           <NavLink to="/videos">Videos</NavLink>
