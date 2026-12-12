@@ -28,7 +28,8 @@ export async function onRequest({ request, env, params }) {
 
   // params.path is the wildcard after /api/, e.g. ["groups", "WINGS"].
   const segments = Array.isArray(params.path) ? params.path : [params.path];
-  const path = "/api/" + segments.map(encodeURIComponent).join("/");
+  // Keep the query string (?kind=MelOn&week=...): the bot reads filters from it.
+  const path = "/api/" + segments.map(encodeURIComponent).join("/") + new URL(request.url).search;
 
   const body = METHODS_WITH_BODY.has(request.method)
     ? await request.json().catch(() => ({}))
