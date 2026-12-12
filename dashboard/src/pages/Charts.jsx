@@ -6,10 +6,9 @@ import SmartImg from "../components/SmartImg.jsx";
 const fmt = (n) => (n || 0).toLocaleString();
 
 function Trend({ e, platform }) {
-  if (platform && e.lw == null) return <span className="trend" />;
   if (e.lw == null) return <span className="trend new" title={e.re_entry ? "Re-entry" : "New"}>{e.re_entry ? "RE" : "NEW"}</span>;
-  if (e.rank < e.lw) return <span className="trend up" title={`Up from #${e.lw}`}>▲</span>;
-  if (e.rank > e.lw) return <span className="trend down" title={`Down from #${e.lw}`}>▼</span>;
+  if (e.rank < e.lw) return <span className="trend up" title={`Up from #${e.lw}`}>▲{platform ? e.lw - e.rank : ""}</span>;
+  if (e.rank > e.lw) return <span className="trend down" title={`Down from #${e.lw}`}>▼{platform ? e.rank - e.lw : ""}</span>;
   return <span className="trend same" title="No change">▶</span>;
 }
 
@@ -72,8 +71,8 @@ export default function Charts() {
                 </div>
                 <div className="chart-stats">
                   <div><span>{ctype === "songs" ? "SONG STREAMS" : "TOTAL STREAMS"}</span><b>{fmt(e.streams)}</b></div>
-                  {ctype !== "songs" && <div><span>LW</span><b>{e.lw ?? "—"}</b></div>}
-                  {ctype !== "songs" && <div><span>PEAK</span><b>{e.peak}</b></div>}
+                  <div><span>LW</span><b>{e.lw ?? "—"}</b></div>
+                  <div><span>PEAK</span><b>{e.peak}</b></div>
                   {e.weeks_at_1 > 0 && <div><span>WEEKS AT NO.1</span><b>{e.weeks_at_1}</b></div>}
                   {e.weeks != null && <div><span>WEEKS ON CHART</span><b>{e.weeks}</b></div>}
                 </div>
