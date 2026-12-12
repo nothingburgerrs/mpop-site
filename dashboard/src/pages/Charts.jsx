@@ -58,7 +58,17 @@ export default function Charts() {
           </div>
 
           <div className="chart-list">
-            {data.entries.map((e) => (
+            {data.entries.map((e) => e.unavailable ? (
+              <div key={"u" + e.rank} className="chart-row is-unavailable">
+                <div className="chart-rank">{e.rank}</div>
+                <div className="chart-cover"><div className="album-cover-fallback" /></div>
+                <span className="trend" />
+                <div className="chart-title">
+                  <div className="chart-song">Unavailable</div>
+                  <div className="chart-artist">Not an M-pop release</div>
+                </div>
+              </div>
+            ) : (
               <Link key={e.rank + e.title + e.album} className={"chart-row" + (e.rank === 1 ? " is-one" : "")}
                 to={`/explore/${encodeURIComponent(e.group || "")}/albums/${encodeURIComponent(e.album)}`}>
                 <div className="chart-rank">{e.rank}</div>
