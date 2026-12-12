@@ -17,44 +17,31 @@ function Trend({ e, platform }) {
 // peak and weeks-on-chart worked out from the stored weekly history.
 export default function Charts() {
   const [kind, setKind] = useState("MelOn");
-  const [week, setWeek] = useState(null);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     setData(null);
-    api.publicCharts(kind, week).then(setData).catch((e) => setError(e.message));
-  }, [kind, week]);
+    api.publicCharts(kind).then(setData).catch((e) => setError(e.message));
+  }, [kind]);
 
   if (error) return <p className="muted">{error}</p>;
-  const weeks = data ? data.weeks : [];
-  const i = data ? weeks.indexOf(data.week) : -1;
-  const go = (d) => { const w = weeks[i + d]; if (w) setWeek(w); };
 
   return (
     <>
       <h2>Charts</h2>
-      <p className="subtitle">The same charts as <code>/charts</code> in Discord, plus weekly rankings. Tap a row to open the album.</p>
+      <p className="subtitle">The same charts as <code>/charts</code> in Discord. Tap a row to open the album.</p>
 
       <div className="tabs">
         {["MelOn", "Genie", "Bugs", "FLO"].map((p) => (
-          <button key={p} className={kind === p ? "tab active" : "tab"} onClick={() => { setKind(p); setWeek(null); }}>{p}</button>
+          <button key={p} className={kind === p ? "tab active" : "tab"} onClick={() => setKind(p)}>{p}</button>
         ))}
-        <button className={kind === "songs" ? "tab active" : "tab"} onClick={() => { setKind("songs"); setWeek(null); }}>Weekly songs</button>
-        <button className={kind === "albums" ? "tab active" : "tab"} onClick={() => { setKind("albums"); setWeek(null); }}>Weekly albums</button>
       </div>
 
       {!data ? <p className="muted">Loading…</p> : data.entries.length === 0 ? <p className="muted">Nothing charted yet.</p> : (
         <>
           <div className="chart-head">
             <div className="chart-week">{data.platform ? `${kind.toUpperCase()} · ${data.label.toUpperCase()}` : `WEEK OF ${data.label.toUpperCase()}`}{data.in_progress ? " · IN PROGRESS" : ""}</div>
-            {!data.platform && <div className="chart-nav">
-              <button className="secondary" disabled={i <= 0} onClick={() => go(-1)}>◀</button>
-              <select value={data.week} onChange={(e) => setWeek(e.target.value)}>
-                {[...weeks].reverse().map((w) => <option key={w} value={w}>{w}</option>)}
-              </select>
-              <button className="secondary" disabled={i >= weeks.length - 1} onClick={() => go(1)}>▶</button>
-            </div>}
           </div>
 
           <div className="chart-list">
