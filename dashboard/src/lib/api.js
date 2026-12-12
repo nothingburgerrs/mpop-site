@@ -27,7 +27,7 @@ export const api = {
   wikiUploadMember: (name, member, blob) => api.uploadImage({ kind: "wikimember", name, field: "image_url", index: member, blob }),
   wikiHistory: (name) => request(`/api/wiki/groups/${encodeURIComponent(name)}/history`),
   wikiRevert: (name, id) => request(`/api/wiki/groups/${encodeURIComponent(name)}/revert`, { method: "POST", body: JSON.stringify({ id }) }),
-  publicCharts: (kind, week) => request(`/api/public/charts?kind=${kind}${week ? `&week=${encodeURIComponent(week)}` : ""}`),
+  publicCharts: (kind, type = "albums") => request(`/api/public/charts?kind=${kind}&type=${type}`),
   publicAlbum: (name) => request(`/api/public/albums/${encodeURIComponent(name)}`),
   publicIndex: () => request("/api/public/index"),   // every member + album (wiki tabs)
   publicGroups: () => request("/api/public/groups"),

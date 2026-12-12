@@ -17,31 +17,36 @@ function Trend({ e, platform }) {
 // peak and weeks-on-chart worked out from the stored weekly history.
 export default function Charts() {
   const [kind, setKind] = useState("MelOn");
+  const [ctype, setCtype] = useState("songs");     // "songs" | "albums"
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     setData(null);
-    api.publicCharts(kind).then(setData).catch((e) => setError(e.message));
-  }, [kind]);
+    api.publicCharts(kind, ctype).then(setData).catch((e) => setError(e.message));
+  }, [kind, ctype]);
 
   if (error) return <p className="muted">{error}</p>;
 
   return (
     <>
       <h2>Charts</h2>
-      <p className="subtitle">The same charts as <code>/charts</code> in Discord. Tap a row to open the album.</p>
+      <p className="subtitle">Songs match <code>/songchart</code> and albums match <code>/charts</code> in Discord. Tap a row to open the album.</p>
 
       <div className="tabs">
         {["MelOn", "Genie", "Bugs", "FLO"].map((p) => (
           <button key={p} className={kind === p ? "tab active" : "tab"} onClick={() => setKind(p)}>{p}</button>
         ))}
       </div>
+      <div className="tabs sub">
+        <button className={ctype === "songs" ? "tab active" : "tab"} onClick={() => setCtype("songs")}>Songs</button>
+        <button className={ctype === "albums" ? "tab active" : "tab"} onClick={() => setCtype("albums")}>Albums</button>
+      </div>
 
       {!data ? <p className="muted">Loading…</p> : data.entries.length === 0 ? <p className="muted">Nothing charted yet.</p> : (
         <>
           <div className="chart-head">
-            <div className="chart-week">{data.platform ? `${kind.toUpperCase()} · ${data.label.toUpperCase()}` : `WEEK OF ${data.label.toUpperCase()}`}{data.in_progress ? " · IN PROGRESS" : ""}</div>
+            <div className="chart-week">{data.platform ? `${kind.toUpperCase()} · ${ctype === "songs" ? "SONGS" : "ALBUMS"} · ${data.label.toUpperCase()}` : `WEEK OF ${data.label.toUpperCase()}`}{data.in_progress ? " · IN PROGRESS" : ""}</div>
           </div>
 
           <div className="chart-list">
@@ -63,12 +68,12 @@ export default function Charts() {
                 <Trend e={e} platform={data.platform} />
                 <div className="chart-title">
                   <div className="chart-song">{e.title}</div>
-                  <div className="chart-artist">{e.group}{kind === "songs" && e.title !== e.album ? ` · ${e.album}` : ""}</div>
+                  <div className="chart-artist">{e.group}{ctype === "songs" && e.title !== e.album ? ` · ${e.album}` : ""}</div>
                 </div>
                 <div className="chart-stats">
-                  <div><span>{data.platform ? "TOTAL STREAMS" : "STREAMS"}</span><b>{fmt(e.streams)}</b></div>
-                  <div><span>LW</span><b>{e.lw ?? "—"}</b></div>
-                  <div><span>PEAK</span><b>{e.peak}</b></div>
+                  <div><span>{ctype === "songs" ? "SONG STREAMS" : "TOTAL STREAMS"}</span><b>{fmt(e.streams)}</b></div>
+                  {ctype !== "songs" && <div><span>LW</span><b>{e.lw ?? "—"}</b></div>}
+                  {ctype !== "songs" && <div><span>PEAK</span><b>{e.peak}</b></div>}
                   {e.weeks_at_1 > 0 && <div><span>WEEKS AT NO.1</span><b>{e.weeks_at_1}</b></div>}
                   {e.weeks != null && <div><span>WEEKS ON CHART</span><b>{e.weeks}</b></div>}
                 </div>

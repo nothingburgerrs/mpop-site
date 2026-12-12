@@ -435,3 +435,6 @@ button.danger:hover:not(:disabled) { filter: brightness(1.08); }
 .chart-row.is-unavailable { opacity: .45; }
 .chart-row.is-unavailable:hover { border-color: var(--border); }
 .chart-row.is-unavailable .chart-song { font-weight: 600; font-style: italic; color: var(--text-dim); }
+
+.tabs.sub { margin-top: -6px; }
+.tabs.sub .tab { padding-top: 6px; padding-bottom: 6px; font-size: 14px; }
