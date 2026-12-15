@@ -4,6 +4,7 @@ import { api } from "../lib/api.js";
 import EditForm from "../components/EditForm.jsx";
 import ImageField from "../components/ImageField.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
+import MemberProfileEditor from "../components/MemberProfileEditor.jsx";
 
 // Text fields go in EditForm (batched); image fields upload immediately.
 const GROUP_FIELDS = [
@@ -114,6 +115,21 @@ export default function GroupEdit({ notify }) {
                 }
               }}
             />
+            {group.profile_options && (
+              <MemberProfileEditor
+                key={`${m.index}-${m.gender}-${m.nationality}-${m.birth_year}-${(m.positions || []).join()}-${(m.traits || []).join()}`}
+                member={m} options={group.profile_options}
+                onSave={async (changes) => {
+                  try {
+                    const updated = await api.saveMember(name, m.index, changes);
+                    setGroup(updated);
+                    notify({ message: "Profile saved" });
+                  } catch (e) {
+                    notify({ message: e.message, error: true });
+                  }
+                }}
+              />
+            )}
           </div>
         ))
       )}
